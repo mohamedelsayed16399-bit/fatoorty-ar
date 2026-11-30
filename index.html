@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فاتورتي - اعمل فاتورة أو عرض سعر PDF بالعربي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 <meta name="description" content="اعمل فاتورة أو عرض سعر شيك بالعربي في دقيقة، الإجمالي بالأرقام وبالحروف، نزّله PDF وابعته واتساب. مجاناً وبدون تسجيل">
 <meta name="theme-color" content="#1d4ed8">
 <style>
@@ -83,7 +85,7 @@ function money(x,cur){var f=CF[cur.split("|")[0]],t=Math.round(x*100),w=Math.flo
 function calc(){var sub=0;D.items.forEach(function(i){sub+=num(i.q)*num(i.p)});var d=Math.min(num(D.disc),sub),tx=(sub-d)*num(D.tax)/100;return{sub:sub,d:d,tx:tx,tot:sub-d+tx}}
 function render(){var c=calc(),cur=D.cur.split("|")[0],inv=$("inv");inv.style.setProperty("--c",D.col);
  var rows=D.items.filter(function(i){return i.n||num(i.p)}).map(function(i,k){return '<tr><td>'+(k+1)+'</td><td>'+esc(i.n)+'</td><td class="n">'+esc(num(i.q))+'</td><td class="n">'+fmt(num(i.p))+'</td><td class="n">'+fmt(num(i.q)*num(i.p))+'</td></tr>'}).join("");
- inv.innerHTML='<div class="top"><div>'+(D.logo?'<img src="'+D.logo+'" style="height:60px;max-width:180px;object-fit:contain;display:block;margin-bottom:8px">':"")+'<h1>'+esc(D.kind)+'</h1><div style="font-size:16px;font-weight:700;margin-top:6px">'+esc(D.me||"اسمك / شركتك")+'</div><div style="white-space:pre-wrap;color:#555;font-size:13px">'+esc(D.meinfo)+'</div></div><div class="meta">رقم: <b>'+esc(D.no)+'</b><br>التاريخ: <b dir="ltr">'+esc(D.date)+'</b></div></div>'
+ inv.innerHTML='<div class="top"><div>'+(D.logo?'<img alt="" src="'+D.logo+'" style="height:60px;max-width:180px;object-fit:contain;display:block;margin-bottom:8px">':"")+'<h1>'+esc(D.kind)+'</h1><div style="font-size:16px;font-weight:700;margin-top:6px">'+esc(D.me||"اسمك / شركتك")+'</div><div style="white-space:pre-wrap;color:#555;font-size:13px">'+esc(D.meinfo)+'</div></div><div class="meta">رقم: <b>'+esc(D.no)+'</b><br>التاريخ: <b dir="ltr">'+esc(D.date)+'</b></div></div>'
  +'<div class="two"><div><h4>العميل</h4><b>'+esc(D.cl||"-")+'</b><div style="color:#555;font-size:13px">'+esc(D.clinfo)+'</div></div></div>'
  +'<table><tr><th>#</th><th>البيان</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr>'+rows+'</table>'
  +'<div class="tot"><div><span>المجموع</span><span>'+fmt(c.sub)+'</span></div>'+(c.d?'<div><span>الخصم</span><span>- '+fmt(c.d)+'</span></div>':'')+(c.tx?'<div><span>ضريبة '+esc(num(D.tax))+'%</span><span>'+fmt(c.tx)+'</span></div>':'')+'<div class="big"><span>الإجمالي ('+esc(cur)+')</span><span>'+fmt(c.tot)+'</span></div></div>'
@@ -111,4 +113,28 @@ $("cl").addEventListener("change",function(){var c=(D.cls||[]).filter(function(x
 function fill(){clist();["kind","no","date","cur","me","meinfo","cl","clinfo","disc","tax","note","col"].forEach(function(f){$(f).value=D[f]});items();upd()}
 if(window.matchMedia("(max-width:860px)").matches)$("main").className="ed";else $("main").className="";
 fill();
-</script></body></html>
+</script><!-- muse-fix: localStorage export/import -->
+<div style="margin:12px;text-align:center">
+ <button onclick="museExportLS()">تصدير البيانات</button>
+ <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+</div>
+<script>
+function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+<!-- زر تثبيت التطبيق (PWA) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
+</body></html>
