@@ -61,6 +61,7 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
 </main>
 <script>
 var $=function(i){return document.getElementById(i)};
+function museToast(msg){var t=document.getElementById('muse-toast');if(!t){t=document.createElement('div');t.id='muse-toast';t.setAttribute('role','status');t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;z-index:99999;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},3500);}
 var K="fatoorty_v1",D={kind:"فاتورة",no:"1",date:new Date().toISOString().slice(0,10),cur:"جنيه|جنيهاً|قرش",me:"",meinfo:"",cl:"",clinfo:"",items:[{n:"",q:1,p:""}],disc:"",tax:"",note:"",col:"#1d4ed8",logo:"",cls:[]};
 try{var s=JSON.parse(localStorage.getItem(K));if(s)for(var k in s)D[k]=s[k]}catch(e){}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -107,7 +108,7 @@ $("nx").onclick=function(){rememberClient();D.no=String(num(D.no)+1);D.items=[{n
 $("pr").onclick=function(){rememberClient();save();clist();document.title=D.kind+" "+D.no;window.print()};
 window.addEventListener("beforeprint",function(){$("inv").style.zoom=1});window.addEventListener("afterprint",render);window.addEventListener("resize",render);
 $("te").onclick=function(){$("main").className="ed";$("te").className="on";$("tp").className=""};$("tp").onclick=function(){$("main").className="pv";$("tp").className="on";$("te").className="";setTimeout(render,50)};
-$("lg").onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){var c=document.createElement("canvas"),k=Math.min(1,240/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);D.logo=c.toDataURL("image/png");upd()};im.src=URL.createObjectURL(f)};
+$("lg").onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){var c=document.createElement("canvas"),k=Math.min(1,240/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);D.logo=c.toDataURL("image/png");upd()};im.onerror=function(){museToast("الصورة مش صالحة، جرّب صورة تانية")};im.src=URL.createObjectURL(f)};
 $("nlg").onclick=function(){D.logo="";upd()};
 $("vat").onclick=function(){$("tax").value="14";D.tax="14";upd()};
 function rememberClient(){var n=(D.cl||"").trim();if(!n)return;D.cls=(D.cls||[]).filter(function(c){return c.n!=n});D.cls.unshift({n:n,i:D.clinfo});D.cls=D.cls.slice(0,20)}
@@ -123,7 +124,7 @@ fill();
 </div>
 <script>
 function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){museToast('ملف غير صالح');}};r.readAsText(f);}
 </script>
 
 <script>
