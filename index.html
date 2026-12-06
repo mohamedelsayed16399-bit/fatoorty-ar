@@ -47,7 +47,7 @@ input,textarea,select{width:100%;padding:9px;border:1px solid #c9d3e6;border-rad
 <h2>بياناتك</h2><label>لوجو (اختياري)</label><input type="file" id="lg" accept="image/*"><button class="btn l" id="nlg" style="padding:6px;font-size:13px">إزالة اللوجو</button><label>الاسم / الشركة</label><input id="me"><label>تليفون / عنوان / رقم ضريبي</label><textarea id="meinfo"></textarea>
 <h2>العميل</h2><label>اسم العميل</label><input id="cl" list="cls" autocomplete="off"><datalist id="cls"></datalist><label>تليفون / عنوان</label><input id="clinfo">
 <h2>البنود <button class="btn l" id="add" style="display:inline-block;width:auto;padding:3px 12px;margin:0;float:left">+ بند</button></h2><div id="items"></div>
-<div class="row"><div><label>خصم (مبلغ)</label><input id="disc" inputmode="decimal"></div><div><label>ضريبة %</label><input id="tax" inputmode="decimal" placeholder="14"></div></div>
+<div class="row"><div><label>خصم (مبلغ)</label><input id="disc" inputmode="decimal"></div><div><label>ضريبة %</label><input id="tax" inputmode="decimal" placeholder="14"><button class="btn l" id="vat" type="button" style="padding:6px;font-size:13px;margin-top:6px">🇪🇬 قيمة مضافة 14%</button></div></div>
 <label>ملاحظات وشروط الدفع</label><textarea id="note" placeholder="الدفع خلال 7 أيام، ضمان سنة..."></textarea>
 <label>لون</label><select id="col"><option value="#1d4ed8">أزرق</option><option value="#0f766e">أخضر</option><option value="#be123c">أحمر</option><option value="#111827">أسود</option><option value="#7c3aed">بنفسجي</option></select>
 <button class="btn" id="pr">⬇️ حمّل PDF / اطبع</button>
@@ -88,7 +88,7 @@ function render(){var c=calc(),cur=D.cur.split("|")[0],inv=$("inv");inv.style.se
  inv.innerHTML='<div class="top"><div>'+(D.logo?'<img alt="" src="'+D.logo+'" style="height:60px;max-width:180px;object-fit:contain;display:block;margin-bottom:8px">':"")+'<h1>'+esc(D.kind)+'</h1><div style="font-size:16px;font-weight:700;margin-top:6px">'+esc(D.me||"اسمك / شركتك")+'</div><div style="white-space:pre-wrap;color:#555;font-size:13px">'+esc(D.meinfo)+'</div></div><div class="meta">رقم: <b>'+esc(D.no)+'</b><br>التاريخ: <b dir="ltr">'+esc(D.date)+'</b></div></div>'
  +'<div class="two"><div><h4>العميل</h4><b>'+esc(D.cl||"-")+'</b><div style="color:#555;font-size:13px">'+esc(D.clinfo)+'</div></div></div>'
  +'<table><tr><th>#</th><th>البيان</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr>'+rows+'</table>'
- +'<div class="tot"><div><span>المجموع</span><span>'+fmt(c.sub)+'</span></div>'+(c.d?'<div><span>الخصم</span><span>- '+fmt(c.d)+'</span></div>':'')+(c.tx?'<div><span>ضريبة '+esc(num(D.tax))+'%</span><span>'+fmt(c.tx)+'</span></div>':'')+'<div class="big"><span>الإجمالي ('+esc(cur)+')</span><span>'+fmt(c.tot)+'</span></div></div>'
+ +'<div class="tot"><div><span>المجموع</span><span>'+fmt(c.sub)+'</span></div>'+(c.d?'<div><span>الخصم</span><span>- '+fmt(c.d)+'</span></div>':'')+(c.tx?'<div><span>'+(num(D.tax)===14?'ضريبة القيمة المضافة ':'ضريبة ')+esc(num(D.tax))+'%</span><span>'+fmt(c.tx)+'</span></div>':'')+'<div class="big"><span>الإجمالي ('+esc(cur)+')</span><span>'+fmt(c.tot)+'</span></div></div>'
  +(c.tot>0?'<div class="words">'+money(c.tot,D.cur)+'</div>':'')
  +(D.note?'<div class="note">'+esc(D.note)+'</div>':'')
  +'<div class="sig"><div>توقيع المستلم</div><div>توقيع المورّد</div></div>';
@@ -107,6 +107,7 @@ window.addEventListener("beforeprint",function(){$("inv").style.zoom=1});window.
 $("te").onclick=function(){$("main").className="ed";$("te").className="on";$("tp").className=""};$("tp").onclick=function(){$("main").className="pv";$("tp").className="on";$("te").className="";setTimeout(render,50)};
 $("lg").onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){var c=document.createElement("canvas"),k=Math.min(1,240/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);D.logo=c.toDataURL("image/png");upd()};im.src=URL.createObjectURL(f)};
 $("nlg").onclick=function(){D.logo="";upd()};
+$("vat").onclick=function(){$("tax").value="14";D.tax="14";upd()};
 function rememberClient(){var n=(D.cl||"").trim();if(!n)return;D.cls=(D.cls||[]).filter(function(c){return c.n!=n});D.cls.unshift({n:n,i:D.clinfo});D.cls=D.cls.slice(0,20)}
 function clist(){$("cls").innerHTML=(D.cls||[]).map(function(c){return '<option value="'+esc(c.n)+'">'}).join("")}
 $("cl").addEventListener("change",function(){var c=(D.cls||[]).filter(function(x){return x.n==D.cl})[0];if(c&&!D.clinfo){D.clinfo=c.i;$("clinfo").value=c.i;upd()}});
